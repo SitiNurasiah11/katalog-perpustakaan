@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Elektronik Perpustakaan MI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .search-box {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .catalog-grid {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 2px solid #f0f0f0;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+        
+        .book-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .book-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+        
+        .book-info {
+            margin: 8px 0;
+            color: #555;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .book-info strong {
+            color: #2c3e50;
+            min-width: 120px;
+            font-weight: 600;
+        }
+        
+        .book-info span {
+            flex: 1;
+        }
+        
+        .call-number {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin-top: 12px;
+            display: inline-block;
+            font-size: 1.1em;
+        }
+        
+        .subject-tags {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .subject-tag {
+            background: #fff3e0;
+            color: #e65100;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 1.2em;
+        }
+        
+        .stats {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            text-align: center;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .catalog-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .book-info {
+                flex-direction: column;
+            }
+            
+            .book-info strong {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Katalog Elektronik Perpustakaan</h1>
+            <p>Madrasah Ibtidaiyah - Koleksi Buku Pendamping</p>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Cari berdasarkan judul, pengarang, subjek, atau nomor klasifikasi...">
+        </div>
+        
+        <div class="stats">
+            <span id="bookCount">Menampilkan 5 dari 5 buku</span>
+        </div>
+        
+        <div class="catalog-grid" id="catalogGrid">
+            <!-- Books will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const books = [
+            {
+                id: 1,
+                title: "Akidah Akhlak untuk MI Kelas III",
+                author: "Anti Retno Sari, S.Pd",
+                publisher: "Global Offset Sejahtera",
+                year: "2024",
+                class: "MI Kelas III",
+                pages: "-",
+                isbn: "-",
+                callNumber: "297.2 ANT a",
+                classification: "297.2",
+                subjects: ["Akidah Islam", "Akhlak", "Pendidikan Agama Islam"],
+                series: "Merdeka Belajar - Buku Pendamping P5RA"
+            },
+            {
+                id: 2,
+                title: "Sejarah Kebudayaan Islam untuk MI Kelas VI",
+                author: "Habib Khidzir Nur Firdaus, S.Pd",
+                publisher: "Global Offset Sejahtera",
+                year: "2024",
+                class: "MI Kelas VI",
+                pages: "-",
+                isbn: "-",
+                callNumber: "297.09 HAB s",
+                classification: "297.09",
+                subjects: ["Sejarah Islam", "Kebudayaan Islam", "Peradaban Islam"],
+                series: "Merdeka Belajar - Buku Pendamping P5RA"
+            },
+            {
+                id: 3,
+                title: "Al-Qur'an Hadist untuk MI Kelas IV",
+                author: "Anti Retno Sari, S.Pd",
+                publisher: "Global Offset Sejahtera",
+                year: "2024",
+                class: "MI Kelas IV",
+                pages: "-",
+                isbn: "-",
+                callNumber: "297.12 ANT a",
+                classification: "297.12",
+                subjects: ["Al-Qur'an", "Hadist", "Ilmu Hadist", "Tafsir"],
+                series: "Merdeka Belajar - Buku Pendamping P5RA"
+            },
+            {
+                id: 4,
+                title: "Fikih 4 untuk MI Kelas IV",
+                author: "Afriza Muslim, S.S",
+                publisher: "Global Offset Sejahtera",
+                year: "2024",
+                class: "MI Kelas IV",
+                pages: "-",
+                isbn: "-",
+                callNumber: "297.3 AFR f",
+                classification: "297.3",
+                subjects: ["Fikih Islam", "Hukum Islam", "Ibadah"],
+                series: "Merdeka Belajar - Buku Pendamping P5RA"
+            },
+            {
+                id: 5,
+                title: "Bahasa Arab untuk MI Kelas IV",
+                author: "Afriza Muslim, S.S",
+                publisher: "Global Offset Sejahtera",
+                year: "2024",
+                class: "MI Kelas IV",
+                pages: "-",
+                isbn: "-",
+                callNumber: "492.7 AFR b",
+                classification: "492.7",
+                subjects: ["Bahasa Arab", "Pembelajaran Bahasa", "Tata Bahasa Arab"],
+                series: "Merdeka Belajar - Buku Pendamping P5RA"
+            }
+        ];
+
+        function renderBooks(booksToRender) {
+            const grid = document.getElementById('catalogGrid');
+            const bookCount = document.getElementById('bookCount');
+            
+            if (booksToRender.length === 0) {
+                grid.innerHTML = '<div class="no-results">❌ Tidak ada buku yang ditemukan</div>';
+                bookCount.textContent = 'Tidak ada hasil';
+                return;
+            }
+            
+            bookCount.textContent = `Menampilkan ${booksToRender.length} dari ${books.length} buku`;
+            
+            grid.innerHTML = booksToRender.map(book => `
+                <div class="book-card">
+                    <div class="book-number">${book.id}</div>
+                    <div class="book-title">${book.title}</div>
+                    
+                    <div class="book-info">
+                        <strong>Pengarang:</strong>
+                        <span>${book.author}</span>
+                    </div>
+                    
+                    <div class="book-info">
+                        <strong>Penerbit:</strong>
+                        <span>${book.publisher}</span>
+                    </div>
+                    
+                    <div class="book-info">
+                        <strong>Tahun:</strong>
+                        <span>${book.year}</span>
+                    </div>
+                    
+                    <div class="book-info">
+                        <strong>Kelas:</strong>
+                        <span>${book.class}</span>
+                    </div>
+                    
+                    <div class="book-info">
+                        <strong>Klasifikasi:</strong>
+                        <span>${book.classification}</span>
+                    </div>
+                    
+                    <div class="book-info">
+                        <strong>Seri:</strong>
+                        <span>${book.series}</span>
+                    </div>
+                    
+                    <div class="call-number">📖 ${book.callNumber}</div>
+                    
+                    <div class="subject-tags">
+                        ${book.subjects.map(subject => `<span class="subject-tag">${subject}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function searchBooks(query) {
+            const searchTerm = query.toLowerCase();
+            const filtered = books.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) ||
+                book.author.toLowerCase().includes(searchTerm) ||
+                book.callNumber.toLowerCase().includes(searchTerm) ||
+                book.classification.includes(searchTerm) ||
+                book.subjects.some(subject => subject.toLowerCase().includes(searchTerm))
+            );
+            renderBooks(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchBooks(e.target.value);
+        });
+
+        renderBooks(books);
+    </script>
+</body>
+</html>
